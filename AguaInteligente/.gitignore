@@ -1,0 +1,12 @@
+# Datos reales: no publicar
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+data/
+google_maps_key.txt
+
+# Python
+__pycache__/
+*.pyc
+.venv/

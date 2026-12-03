@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel administrativo · Smart Water</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="img/gota.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="/admin">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2C16 2 6 13.5 6 20a10 10 0 0 0 20 0C26 13.5 16 2 16 2z" fill="#F2B33D" stroke="#0A1B4D" stroke-width="1.5"/><path d="M11.5 20.5a4.5 4.5 0 0 0 4.5 4.5" stroke="#0A1B4D" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
+      <span>Smart Water<small>Panel administrativo</small></span>
+    </a>
+  </div>
+</header>
+<div class="ola" aria-hidden="true">
+  <svg viewBox="0 0 2880 46" preserveAspectRatio="none"><path d="M0 24 C240 0 480 46 720 24 S1200 0 1440 24 S1920 46 2160 24 S2640 0 2880 24 V46 H0Z"/></svg>
+  <svg viewBox="0 0 2880 46" preserveAspectRatio="none"><path d="M0 30 C240 10 480 46 720 30 S1200 10 1440 30 S1920 46 2160 30 S2640 10 2880 30 V46 H0Z"/></svg>
+</div>
+
+<main>
+  <!-- login -->
+  <div id="bloqueado" class="card login oculto">
+    <h1 style="font-size:1.4rem">🔒 Acceso no disponible</h1>
+    <p>Este dispositivo está registrado con el perfil <strong>Usuario</strong>. Aquí solo se puede iniciar sesión como usuario.</p>
+    <a class="btn grande" href="/">Iniciar sesión como usuario</a>
+    <button type="button" class="btn sec chico btn-volver-elegir" style="margin-top:.75rem">← Volver a elegir cómo iniciar</button>
+  </div>
+
+  <div id="login" class="card login oculto">
+    <button type="button" class="btn sec chico btn-volver-elegir">← Volver a elegir cómo iniciar</button>
+    <h1 style="font-size:1.4rem;margin-top:1rem">🛡️ Iniciar sesión como administrador</h1>
+    <p class="ayuda">Tu nombre queda registrado en cada cambio de estado (trazabilidad).</p>
+
+    <form id="form-login">
+      <label for="l-usuario">Usuario</label>
+      <input id="l-usuario" autocomplete="username" maxlength="30" required>
+      <label for="l-pass">Contraseña</label>
+      <input id="l-pass" type="password" autocomplete="current-password" required>
+      <button class="btn grande" style="margin-top:1rem">Entrar</button>
+    </form>
+
+    <!-- Solo aparece cuando la tabla Administrador está vacía -->
+    <form id="form-primer-admin" class="oculto">
+      <div class="alerta info" style="margin-top:0">Todavía no hay administradores en la base de datos. Crea la primera cuenta; después solo un administrador podrá dar de alta a otros.</div>
+      <label for="pa-nombre">Nombre completo</label>
+      <input id="pa-nombre" autocomplete="name" maxlength="80" required>
+      <label for="pa-usuario">Usuario</label>
+      <input id="pa-usuario" autocomplete="username" maxlength="30" pattern="[A-Za-z0-9._\-]{3,30}" required>
+      <label for="pa-pass">Contraseña <span class="opc">(mínimo 6 caracteres)</span></label>
+      <input id="pa-pass" type="password" autocomplete="new-password" minlength="6" required>
+      <label for="pa-localidad">Localidad</label>
+      <input id="pa-localidad" maxlength="80" required>
+      <label for="pa-correo">Correo</label>
+      <input id="pa-correo" type="email" autocomplete="email" maxlength="120" required>
+      <div id="pa-codigo-caja" class="oculto">
+        <label for="pa-codigo">Código de instalación <span class="opc">(lo definió quien publicó el sitio)</span></label>
+        <input id="pa-codigo" autocomplete="off" maxlength="80">
+      </div>
+      <button class="btn grande" style="margin-top:1rem">Crear administrador y entrar</button>
+    </form>
+
+    <div id="l-error" class="alerta error oculto" role="alert"></div>
+    <p class="ayuda oculto" id="l-fijo" style="margin-bottom:0">Este dispositivo está registrado con el perfil <strong>Administrador</strong>.</p>
+    <p class="ayuda oculto" id="l-nuevo" style="margin-bottom:0">Al entrar, este dispositivo quedará registrado como <strong>Administrador</strong>.</p>
+  </div>
+
+  <!-- panel -->
+  <div id="panel" class="oculto">
+    <div class="cab-admin">
+      <h1>Reportes de agua</h1>
+      <span class="sp"></span>
+      <span class="ayuda" id="quien"></span>
+      <button class="btn sec chico" id="btn-admins">👥 Administradores</button>
+      <button class="btn sec chico" id="btn-csv">⬇ Exportar CSV</button>
+      <button class="btn sec chico" id="btn-salir">Salir</button>
+    </div>
+
+    <div class="card">
+      <form class="filtros" id="filtros">
+        <div><label for="f-localidad">Localidad</label><select id="f-localidad" name="localidad"><option value="">Todas</option></select></div>
+        <div><label for="f-tipo">Tipo</label><select id="f-tipo" name="tipo"><option value="">Todos</option></select></div>
+        <div><label for="f-estado">Estado</label><select id="f-estado" name="estado"><option value="">Todos</option><option value="abiertos">Abiertos (recibido + revisión)</option></select></div>
+        <div><label for="f-desde">Desde</label><input type="date" id="f-desde" name="desde"></div>
+        <div><label for="f-hasta">Hasta</label><input type="date" id="f-hasta" name="hasta"></div>
+        <div><label for="f-q">Buscar</label><input id="f-q" name="q" placeholder="Folio o texto"></div>
+        <div><button type="button" class="btn sec" id="btn-limpiar" style="width:100%">Limpiar</button></div>
+      </form>
+    </div>
+
+    <div class="pestanas" role="tablist">
+      <button role="tab" class="pestana activa" data-tab="recibidos">📥 Reportes recibidos <span class="contador" id="n-nuevos">0</span></button>
+      <button role="tab" class="pestana" data-tab="estadisticas">📊 Estadísticas</button>
+    </div>
+
+    <section id="tab-estadisticas" class="oculto">
+    <div class="kpis" id="kpis"></div>
+
+    <div class="graficas">
+      <div class="card"><h3>Por localidad</h3><div id="g-loc"></div></div>
+      <div class="card"><h3>Por tipo de incidencia</h3><div id="g-tipo"></div></div>
+      <div class="card"><h3>Reportes por día (últimos 30 días)</h3><div id="g-dias"></div></div>
+      <div class="card"><h3>Mapa</h3><div id="g-mapa" class="mapa" style="height:240px"></div><div id="g-leyenda"></div></div>
+    </div>
+    </section>
+
+    <section id="tab-recibidos">
+    <div class="card">
+      <h3>Reportes recibidos <span class="ayuda" id="conteo"></span></h3>
+      <p class="ayuda" style="margin-top:0">Los más recientes primero. Los que siguen en “Recibido” aún no los ha revisado nadie. Haz clic en uno para revisarlo y cambiar su estado.</p>
+      <div class="tabla-wrap">
+        <table>
+          <thead><tr><th>Folio</th><th>Registrado</th><th>Tipo</th><th>Localidad</th><th>Estado</th><th>Reportó</th><th title="Acuse de autoridad">🏛️</th></tr></thead>
+          <tbody id="tabla"></tbody>
+        </table>
+      </div>
+    </div>
+    </section>
+  </div>
+</main>
+
+<div class="velo oculto" id="velo"></div>
+<aside class="panel-lat oculto" id="detalle" aria-label="Detalle del reporte"></aside>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="js/common.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

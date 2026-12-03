@@ -1,0 +1,16 @@
+# Demo en Render: New -> Blueprint -> elegir este repositorio.
+services:
+  - type: web
+    name: smart-water
+    runtime: python
+    plan: free
+    buildCommand: echo "Sin dependencias externas"
+    startCommand: python server.py
+    healthCheckPath: /api/catalogos
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: AGUA_CODIGO_ADMIN
+        generateValue: true
+      - key: AGUA_DETRAS_DE_PROXY
+        value: "1"

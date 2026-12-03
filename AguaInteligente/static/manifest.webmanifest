@@ -1,0 +1,11 @@
+{
+  "name": "Smart Water",
+  "short_name": "Smart Water",
+  "description": "Reporta fugas e interrupciones de agua y dales seguimiento con un folio.",
+  "start_url": "/#reportar",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#0b1630",
+  "lang": "es",
+  "icons": [{ "src": "img/gota.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

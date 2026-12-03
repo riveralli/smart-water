@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Water · Reporta fugas e interrupciones de agua</title>
+  <meta name="description" content="Documenta fugas, interrupciones y otras incidencias del suministro de agua y dales seguimiento con un folio único.">
+  <meta name="theme-color" content="#1B3FA0">
+  <link rel="icon" href="img/gota.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="#reportar" aria-label="Smart Water, inicio">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2C16 2 6 13.5 6 20a10 10 0 0 0 20 0C26 13.5 16 2 16 2z" fill="#F2B33D" stroke="#0A1B4D" stroke-width="1.5"/><path d="M11.5 20.5a4.5 4.5 0 0 0 4.5 4.5" stroke="#0A1B4D" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
+      <span>Smart Water<small>Reportes de agua de tu colonia</small></span>
+    </a>
+    <nav class="nav oculto" aria-label="Secciones" id="nav-usuario">
+      <a href="#reportar" data-vista="reportar">Reportar</a>
+      <a href="#consultar" data-vista="consultar">Mis reportes</a>
+      <a href="#" id="btn-salir-usuario" title="Cerrar sesión">Salir (<span id="nombre-usuario"></span>)</a>
+    </nav>
+  </div>
+</header>
+<div class="ola" aria-hidden="true">
+  <svg viewBox="0 0 2880 46" preserveAspectRatio="none"><path d="M0 24 C240 0 480 46 720 24 S1200 0 1440 24 S1920 46 2160 24 S2640 0 2880 24 V46 H0Z"/></svg>
+  <svg viewBox="0 0 2880 46" preserveAspectRatio="none"><path d="M0 30 C240 10 480 46 720 30 S1200 10 1440 30 S1920 46 2160 30 S2640 10 2880 30 V46 H0Z"/></svg>
+</div>
+<div class="aviso" role="note"><div>
+  <strong>Importante:</strong> esta plataforma documenta y da seguimiento a reportes ciudadanos. Registrar un reporte aquí
+  <strong>no equivale a presentarlo ante una autoridad</strong>. Solo mostramos que una autoridad lo recibió o atendió cuando hay una confirmación real.
+  En caso de emergencia llama al 911.
+</div></div>
+
+<main>
+  <!-- ================= ACCESO ================= -->
+  <section id="acceso" class="oculto">
+    <div id="acceso-elegir" class="oculto" style="max-width:760px;margin:1rem auto">
+      <h1 class="titular">Reporta la fuga. Síguela hasta que se arregle.</h1>
+      <p class="entrada-intro">Elige cómo entras. Este dispositivo recordará tu elección y la próxima vez irá directo a ese inicio de sesión.</p>
+      <div class="perfiles">
+        <button type="button" class="perfil" data-perfil="usuario">
+          <span class="ico">👤</span><strong>Usuario</strong>
+          <span>Reporta fugas, cortes o agua turbia y mira en qué va cada reporte.</span>
+        </button>
+        <button type="button" class="perfil" data-perfil="admin">
+          <span class="ico">🛡️</span><strong>Administrador</strong>
+          <span>Recibe los reportes, cambia su estado con evidencia y mide por colonia.</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="acceso-usuario" class="card login oculto">
+      <button type="button" class="btn sec chico" id="u-volver">← Volver a elegir cómo iniciar</button>
+      <h1 style="font-size:1.4rem;margin-top:1rem">👤 Usuario</h1>
+      <div class="pestanas" role="tablist" style="margin-top:.5rem">
+        <button type="button" role="tab" class="pestana activa" data-modo="login">Iniciar sesión</button>
+        <button type="button" role="tab" class="pestana" data-modo="registro">Crear cuenta</button>
+      </div>
+
+      <form id="form-login-usuario">
+        <label for="ul-usuario">Usuario</label>
+        <input id="ul-usuario" autocomplete="username" maxlength="30" required>
+        <label for="ul-pass">Contraseña</label>
+        <input id="ul-pass" type="password" autocomplete="current-password" required>
+        <button class="btn grande" style="margin-top:1rem">Entrar</button>
+        <p class="ayuda" style="text-align:center">¿No tienes cuenta? <a href="#" data-ir="registro">Crea una aquí</a></p>
+      </form>
+
+      <form id="form-registro-usuario" class="oculto">
+        <label for="ur-nombre">Nombre completo</label>
+        <input id="ur-nombre" autocomplete="name" maxlength="80" required>
+        <label for="ur-usuario">Usuario <span class="opc">(con el que vas a entrar)</span></label>
+        <input id="ur-usuario" autocomplete="username" maxlength="30" pattern="[A-Za-z0-9._\-]{3,30}" required>
+        <label for="ur-pass">Contraseña <span class="opc">(mínimo 6 caracteres)</span></label>
+        <input id="ur-pass" type="password" autocomplete="new-password" minlength="6" required>
+        <label for="ur-localidad">Localidad o colonia</label>
+        <input id="ur-localidad" maxlength="80" required>
+        <label for="ur-correo">Correo</label>
+        <input id="ur-correo" type="email" autocomplete="email" maxlength="120" required>
+        <button class="btn grande" style="margin-top:1rem">Crear cuenta y entrar</button>
+        <p class="ayuda">Tus datos se guardan en la base de datos de la plataforma. Tus reportes solo los ves tú y el equipo administrador.</p>
+      </form>
+
+      <div id="u-error" class="alerta error oculto" role="alert"></div>
+      <p class="ayuda" id="u-bloqueo" style="margin-bottom:0">Este dispositivo está registrado con el perfil <strong>Usuario</strong>.</p>
+    </div>
+  </section>
+
+  <!-- ================= REPORTAR ================= -->
+  <section id="v-reportar" class="vista estrecho oculto">
+    <div class="hero">
+      <h1>¿Viste una fuga o te quedaste sin agua?</h1>
+      <p>Repórtalo en menos de un minuto. Recibirás un folio para darle seguimiento. Solo tú y el equipo administrador pueden ver tus reportes.</p>
+    </div>
+
+    <form id="form-reporte" novalidate>
+      <div class="card">
+        <div class="paso"><b>1</b><h2>¿Qué está pasando?</h2></div>
+        <div class="tipos" id="tipos" role="radiogroup" aria-label="Tipo de incidencia"></div>
+        <label for="descripcion">Describe lo que ves</label>
+        <textarea id="descripcion" maxlength="1000" placeholder="Ej. Sale mucha agua de la banqueta desde ayer en la noche, ya se formó un charco grande." required></textarea>
+        <div class="ayuda"><span id="cont">0</span>/1000 · mínimo 10 caracteres</div>
+      </div>
+
+      <div class="card">
+        <div class="paso"><b>2</b><h2>¿Dónde?</h2></div>
+        <label for="localidad">Localidad o colonia</label>
+        <input id="localidad" list="lista-localidades" maxlength="80" autocomplete="off" placeholder="Ej. San Miguel" required>
+        <datalist id="lista-localidades"></datalist>
+        <label for="referencia">Referencia del sitio <span class="opc">(calle, número, entre qué calles, qué hay cerca)</span></label>
+        <input id="referencia" maxlength="240" placeholder="Ej. Calle Hidalgo esquina con Morelos, frente a la tienda">
+        <label for="buscar-lugar">Ubicación en el mapa <span class="opc">(busca la dirección o usa tu ubicación)</span></label>
+        <div class="buscador-mapa">
+          <input id="buscar-lugar" placeholder="Buscar dirección o lugar… ej. Calle Hidalgo 12, San Miguel" autocomplete="off">
+          <button type="button" class="btn chico" id="btn-buscar-lugar">Buscar</button>
+        </div>
+        <div id="resultados-lugar" class="resultados-lugar oculto" role="listbox"></div>
+        <div class="acciones" style="margin-top:.5rem">
+          <button type="button" class="btn sec chico" id="btn-gps">📍 Usar mi ubicación</button>
+          <button type="button" class="btn sec chico oculto" id="btn-quitar-punto">Quitar punto</button>
+        </div>
+        <div id="mapa-reporte" class="mapa oculto"></div>
+        <div class="coords" id="coords">Sin punto marcado. Busca la dirección o usa tu ubicación; si no, basta con la referencia.</div>
+        <div id="vista-google" class="oculto">
+          <div class="ayuda" style="margin:.6rem 0 .3rem"><img src="img/gmaps.svg" alt="" width="14" height="14" style="vertical-align:-2px"> Ubicación en <strong>Google Maps</strong>:</div>
+          <div id="vista-google-marco"></div>
+        </div>
+
+        <details class="gmaps" id="gmaps">
+          <summary><img src="img/gmaps.svg" alt="" width="18" height="18"> ¿Ya tienes un enlace o coordenadas de Google Maps? Pégalo aquí</summary>
+          <div class="fila" style="grid-template-columns:1fr auto;align-items:center;margin-top:.6rem">
+            <input id="gmaps-texto" placeholder="https://maps.app.goo.gl/…  o  19.4326, -99.1332" autocomplete="off">
+            <button type="button" class="btn chico" id="btn-gmaps">Usar ubicación</button>
+          </div>
+          <div id="gmaps-msg" class="ayuda" role="status"></div>
+        </details>
+      </div>
+
+      <div class="card">
+        <div class="paso"><b>3</b><h2>¿Cuándo y cómo se ve?</h2></div>
+        <div class="fila">
+          <div>
+            <label for="fecha">Fecha en que empezó</label>
+            <input type="date" id="fecha" required>
+          </div>
+          <div>
+            <label for="foto">Fotografía <span class="opc">(opcional)</span></label>
+            <input type="file" id="foto" accept="image/*" capture="environment">
+          </div>
+        </div>
+        <div class="foto-prev oculto" id="foto-prev">
+          <img alt="Vista previa de la foto">
+          <button type="button" class="btn sec chico" id="btn-quitar-foto">Quitar foto</button>
+        </div>
+        <div class="ayuda">Evita que aparezcan rostros o placas de autos. La foto se comprime en tu teléfono antes de enviarse.</div>
+        <!-- trampa para bots: las personas no ven este campo -->
+        <div class="sr" aria-hidden="true"><label for="sitio_web">No llenar</label><input id="sitio_web" tabindex="-1" autocomplete="off"></div>
+      </div>
+
+      <div id="error-reporte" class="alerta error oculto" role="alert"></div>
+      <div class="card" style="margin-top:1rem">
+        <button class="btn grande" type="submit" id="btn-enviar">Enviar reporte y obtener folio</button>
+        <p class="ayuda" style="text-align:center;margin:.6rem 0 0">Al enviar, tu reporte queda <strong>registrado en la plataforma</strong> con estado “Recibido”. El equipo de moderación lo revisará y canalizará.</p>
+      </div>
+    </form>
+
+    <div id="exito" class="card exito oculto" aria-live="polite">
+      <div class="check">✓</div>
+      <h2>¡Reporte registrado!</h2>
+      <p>Guarda este folio para consultar el avance:</p>
+      <div class="folio-grande" id="folio-nuevo"></div>
+      <p class="ayuda">Quedó guardado en tu cuenta, en “Mis reportes”.</p>
+      <div class="acciones">
+        <button class="btn" id="btn-copiar">Copiar folio</button>
+        <a class="btn verde" id="btn-whatsapp" target="_blank" rel="noopener">Compartir por WhatsApp</a>
+        <a class="btn sec" id="btn-ver-folio">Ver seguimiento</a>
+        <button class="btn sec" id="btn-otro">Hacer otro reporte</button>
+      </div>
+      <div class="alerta info" style="text-align:left">
+        <strong>¿Qué sigue?</strong> Un moderador revisará la información (estado “En revisión”) y la canalizará al organismo responsable.
+        Cuando la autoridad confirme que lo recibió, verás aquí el número de oficio o folio oficial. Si te lo marcan como atendido,
+        podrás confirmar si de verdad se resolvió.
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CONSULTAR ================= -->
+  <section id="v-consultar" class="vista estrecho oculto">
+    <div class="hero">
+      <h1>Mis reportes</h1>
+      <p>Aquí aparecen solo los reportes de tu cuenta, desde cualquier dispositivo. Nadie más los ve aquí.</p>
+    </div>
+    <div id="mis-reportes"></div>
+    <div class="card">
+      <form id="form-consulta" class="fila" style="grid-template-columns:1fr auto;align-items:end">
+        <div>
+          <label for="folio-buscar" style="margin-top:0">Buscar uno de tus reportes por folio</label>
+          <input id="folio-buscar" placeholder="AGU-XXXXXX" autocomplete="off" style="font-family:ui-monospace,Consolas,monospace;text-transform:uppercase;font-size:1.1rem">
+        </div>
+        <button class="btn" type="submit">Consultar</button>
+      </form>
+    </div>
+    <div id="error-consulta" class="alerta error oculto" role="alert"></div>
+    <div id="resultado"></div>
+  </section>
+
+</main>
+
+<footer>Smart Water · Proyecto de hackatón · Datos de mapa © colaboradores de OpenStreetMap</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="js/common.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
