@@ -26,6 +26,12 @@ function iniciarSesion(e) {
     usuario: $("usuario").value,
     clave: $("password").value
   }, "msgAcceso");
+
+  if (e) {
+    console.log("Registro exitoso. Redirigiendo...");
+
+    window.location.href = "/index.html";
+ } 
 }
 
 async function registrarUsuario(e) {
