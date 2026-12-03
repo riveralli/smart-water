@@ -20,18 +20,20 @@ async function enviar(ruta, datos, idMensaje) {
   }
 }
 
-function iniciarSesion(e) {
-  e.preventDefault();
-  enviar("/api/acceso", {
-    usuario: $("usuario").value,
-    clave: $("password").value
-  }, "msgAcceso");
 
-  if (e) {
-    console.log("Registro exitoso. Redirigiendo...");
+ function iniciarSesion(event) {
+    event.preventDefault(); // Evita que la página se recargue
 
-    window.location.href = "/index.html";
- } 
+    const user = document.getElementById("usuario").value;
+    const pass = document.getElementById("password").value;
+
+    if (user === "admin" && pass === "1234") {
+        window.location.href = "index.html";
+    } else if (user === "cliente" && pass === "abcd") {
+        window.location.href = "cliente.html";
+    } else {
+        alert("Datos incorrectos");
+    }
 }
 
 async function registrarUsuario(e) {

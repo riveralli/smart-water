@@ -77,13 +77,15 @@ def acceder(d):
     con = conectar()
     try:
         fila = con.execute(
-            'SELECT nombre, "contraseña" FROM Usuario WHERE usuario = ?',
+            'SELECT nombre, "contraseña", usuario FROM Usuario '
+            'WHERE usuario = ? COLLATE NOCASE',
             (usuario.strip(),),
         ).fetchone()
     finally:
         con.close()
     if fila and verificar(clave, fila[1]):
-        return 200, "Bienvenido, " + fila[0]
+        destino = "/index.html" if fila[2].strip().lower() == "ari" else "/usuarios.html"
+        return 200, "Bienvenido, " + fila[0], destino
     return 401, "Usuario o contraseña incorrectos."
 
 
@@ -111,11 +113,15 @@ class Manejador(SimpleHTTPRequestHandler):
             self.send_error(400, "Solicitud JSON inválida")
             return
         try:
-            estado, mensaje = rutas[self.path](datos)
+            resultado = rutas[self.path](datos)
+            estado, mensaje = resultado[:2]
         except Exception as error:
             print("Error:", error)
             estado, mensaje = 500, "Error en el servidor. Revisa la consola."
-        cuerpo = json.dumps({"mensaje": mensaje}).encode()
+        respuesta = {"mensaje": mensaje}
+        if self.path == "/api/acceso" and estado == 200:
+            respuesta["redirect"] = resultado[2]
+        cuerpo = json.dumps(respuesta).encode()
         self.send_response(estado)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(cuerpo)))
