@@ -1,9 +1,12 @@
 # Demo en Render: New -> Blueprint -> elegir este repositorio.
+# Si el repositorio tiene el proyecto dentro de la carpeta AguaInteligente/, en Render indica
+# como "Blueprint Path": AguaInteligente/render.yaml (rootDir ya apunta a esa carpeta).
 services:
   - type: web
     name: smart-water
     runtime: python
     plan: free
+    rootDir: AguaInteligente
     buildCommand: echo "Sin dependencias externas"
     startCommand: python server.py
     healthCheckPath: /api/catalogos
