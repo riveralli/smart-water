@@ -4,26 +4,47 @@ function mostrarMensaje(id, texto) {
   $(id).textContent = texto;
 }
 
-function contrasenasCoinciden() {
-  return $("clave").value === $("confirmar").value;
+async function enviar(ruta, datos, idMensaje) {
+  try {
+    const respuesta = await fetch(ruta, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(datos)
+    });
+    const resultado = await respuesta.json();
+    mostrarMensaje(idMensaje, resultado.mensaje);
+    return respuesta.ok;
+  } catch {
+    mostrarMensaje(idMensaje, "No hay conexión con el servidor.");
+    return false;
+  }
 }
 
 function iniciarSesion(e) {
   e.preventDefault();
-  // Aquí se conecta con tu servidor
-  mostrarMensaje("msgAcceso", "Formulario de demostración: aún no está conectado a un servidor.");
+  enviar("/api/acceso", {
+    usuario: $("usuario").value,
+    clave: $("password").value
+  }, "msgAcceso");
 }
 
-function registrarUsuario(e) {
+async function registrarUsuario(e) {
   e.preventDefault();
 
-  if (!contrasenasCoinciden()) {
+  if ($("clave").value !== $("confirmar").value) {
     mostrarMensaje("msgRegistro", "Las contraseñas no coinciden.");
     return;
   }
 
-  // Aquí se envían los datos a tu servidor
-  mostrarMensaje("msgRegistro", "Datos válidos. Falta conectar un servidor para guardarlos.");
+  const guardado = await enviar("/api/registro", {
+    nombre: $("nombre").value,
+    usuario: $("usuarioNuevo").value,
+    clave: $("clave").value,
+    localidad: $("localidad").value,
+    correo: $("correo").value
+  }, "msgRegistro");
+
+  if (guardado) $("formRegistro").reset();
 }
 
 $("formAcceso").addEventListener("submit", iniciarSesion);
